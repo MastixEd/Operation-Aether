@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Operation AETHER-10 · Professor Spark</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Rajdhani:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--c:#2ff3ff;--m:#ff3b8d;--g:#7dff9a;--bg:#030712;--p:rgba(6,16,32,.78);--t:#dff8ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--t);font-family:Rajdhani,system-ui,sans-serif;font-size:18px;overflow:hidden}
+canvas#c{position:fixed;inset:0;width:100%;height:100%}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;padding:10px 14px 84px;pointer-events:none}
+#ui>*{pointer-events:auto}
+.top{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.logo{font-family:Orbitron,sans-serif;font-weight:800;letter-spacing:.2em;color:var(--c);text-shadow:0 0 14px var(--c);font-size:14px}
+.hud{display:flex;gap:10px;align-items:center;font-family:Orbitron,sans-serif;font-size:12px}
+.chip{border:1px solid var(--c);padding:6px 10px;border-radius:4px;background:var(--p)}
+button{font:inherit;font-weight:600;color:var(--t);background:rgba(47,243,255,.08);border:1px solid var(--c);padding:9px 16px;border-radius:4px;cursor:pointer;letter-spacing:.06em;transition:.2s}
+button:hover{background:rgba(47,243,255,.28);box-shadow:0 0 18px rgba(47,243,255,.5)}
+button.pri{background:var(--c);color:#001018;font-weight:800}
+button.warn{border-color:var(--m)}button.warn:hover{background:rgba(255,59,141,.25);box-shadow:0 0 18px rgba(255,59,141,.5)}
+.screen{flex:1;display:none;align-items:center;justify-content:center;overflow:auto;padding:10px 0}
+.screen.on{display:flex}
+.panel{background:var(--p);border:1px solid rgba(47,243,255,.4);border-radius:8px;padding:22px 26px;backdrop-filter:blur(8px);box-shadow:0 0 40px rgba(47,243,255,.12);max-width:880px;width:100%}
+h1{font-family:Orbitron,sans-serif;font-size:clamp(26px,5vw,52px);margin:0 0 6px;letter-spacing:.12em;color:#fff;text-shadow:0 0 24px var(--c)}
+h2{font-family:Orbitron,sans-serif;font-size:18px;margin:0 0 4px;color:var(--c);letter-spacing:.1em}
+.sub{color:var(--m);letter-spacing:.3em;font-size:14px;margin-bottom:14px}
+#type{min-height:96px;font-size:20px;line-height:1.4;color:#b8f6ff;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;width:100%;max-width:980px}
+.card{cursor:pointer;background:var(--p);border:1px solid rgba(47,243,255,.4);border-radius:8px;padding:18px;transition:.25s;transform-style:preserve-3d}
+.card:hover{transform:translateY(-6px) rotateX(6deg);border-color:var(--c);box-shadow:0 12px 40px rgba(47,243,255,.3)}
+.card .n{font-family:Orbitron,sans-serif;font-size:34px;color:var(--m)}
+.card small{opacity:.8;display:block;margin-top:6px}.card .ok{color:var(--g);font-family:Orbitron;font-size:12px;margin-top:8px}
+.gh{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.gh h2{flex:1;margin:0}
+.q{font-size:21px;line-height:1.35;margin:10px 0 14px}
+pre{background:#010409;border:1px solid #17384a;border-radius:6px;padding:12px;overflow:auto;font-size:14px;color:#9bffcb;max-width:100%;margin:0 0 12px}
+.opts{display:grid;gap:9px}.opts button{text-align:left;padding:12px 14px}
+.opts button.good{background:rgba(125,255,154,.25);border-color:var(--g)}
+.opts button.bad{background:rgba(255,59,141,.25);border-color:var(--m)}
+.bar{height:5px;background:#0b2530;margin-bottom:12px;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c);width:100%;transition:width 1s linear}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.seq{counter-reset:s;display:grid;gap:6px;margin-top:10px}
+.seq div{border-left:3px solid var(--g);padding:5px 10px;background:rgba(125,255,154,.08);font-size:16px}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#spark{position:fixed;left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:760px;margin:auto;display:flex;gap:12px;align-items:center;background:var(--p);border:1px solid var(--m);border-radius:8px;padding:10px 14px;pointer-events:none;min-height:60px}
+#spark b{font-family:Orbitron;color:var(--m);font-size:12px;white-space:nowrap}
+.av{width:42px;height:42px;border-radius:50%;border:2px solid var(--m);background:radial-gradient(circle,var(--m),#300);box-shadow:0 0 16px var(--m);animation:pl 1.6s infinite;flex:none}
+@keyframes pl{50%{box-shadow:0 0 30px var(--m);transform:scale(1.08)}}
+.big{font-family:Orbitron;font-size:30px;color:var(--g)}
+button:focus-visible,.card:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+body.no3d{background:radial-gradient(ellipse at 50% 30%,#0b2a3d,#030712 70%)}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="ui">
+ <div class="top"><div class="logo">OPERATION AETHER-10</div>
+  <div class="hud"><span class="chip">SP <b id="sp">0</b></span><span class="chip" id="rank">Junior Apprentice</span><button id="snd" title="Sound">🔇 SOUND OFF</button></div></div>
+ <div class="screen on" id="intro"><div class="panel">
+  <div class="sub">NEO-VERIDIA · GRID FAILURE · 4 CORE MODULES OFFLINE</div>
+  <h1>OPERATION AETHER-10</h1><h2>Professor Spark’s Capstone Mission</h2>
+  <div id="type"></div>
+  <button class="pri" id="begin">▶ BEGIN MISSION</button></div></div>
+ <div class="screen" id="hub"><div style="width:100%;max-width:980px">
+  <div class="gh"><h2>CHOOSE A GAUNTLET · REBOOT THE CITY</h2><button id="toIntro">↩ BRIEFING</button></div>
+  <div class="grid" id="cards"></div></div></div>
+ <div class="screen" id="game"><div class="panel" id="gp"></div></div>
+</div>
+<div id="spark"><div class="av"></div><div><b>PROFESSOR SPARK · LIVE FROM THE VAULT</b><div id="sptxt" aria-live="polite"></div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ---------- DATA ---------- */
+const G=[
+{n:"Neural Ignition",sub:"Architecture Speed-Dating + Complexity Freeze",pts:25,time:20,q:[
+ {t:"A delivery drone must learn to navigate unpredictable wind gusts through trial and error.",o:["Reinforcement Learning","Regression Analysis","K-Means Clustering","Decision Tree"],w:"Rewards and penalties teach optimal actions."},
+ {t:"Predict tomorrow’s exact solar output in megawatts from temperature and cloud cover.",o:["Regression Analysis","Reinforcement Learning","K-Means Clustering","Supervised Classification"],w:"Regression predicts a continuous number."},
+ {t:"Group 50,000 anonymous smart-meter profiles into usage habits with zero labels.",o:["K-Means Clustering (Unsupervised)","SVM Classification","Linear Regression","Q-Learning"],w:"Unsupervised learning discovers hidden patterns."},
+ {t:"Classify emails as Emergency, Routine or Spam using labelled historical logs.",o:["Supervised Classification (SVM / Forest)","K-Means Clustering","Regression Analysis","Reinforcement Learning"],w:"Labelled data plus discrete categories means classification."},
+ {t:"Explain to a council member exactly why a loan was approved or rejected.",o:["Decision Tree","Deep CNN","K-Means Clustering","Black-box neural network"],w:"Decision trees give human-readable rule paths."},
+ {t:"Complexity Freeze! Rank finding an ID among 10 million records, fastest to slowest: (A) scan one by one, (B) nested-loop compare-all, (C) binary search on sorted list.",o:["C → A → B","A → C → B","B → A → C","C → B → A"],w:"O(log n) < O(n) < O(n²). Nested loops melt the server as data grows."}]},
+{n:"Bug Bounty Relay",sub:"Code forensics: Python, Pandas, scikit-learn",pts:100,q:[
+ {t:"Ticket #1 · The Sluggish Search. What is the right patch?",code:"def find_duplicate_slow(ids, target_id):\n    for i in range(len(ids)):\n        for j in range(len(ids)):  # SABOTAGE!\n            if ids[i] == target_id:\n                return True\n    return False",o:["Remove the inner loop (O(n)) or use a set for O(1) lookup","Add a third nested loop","Re-sort the list on every pass","Convert ids to a string"],w:"The nested loop makes it O(n²) for no reason."},
+ {t:"Ticket #2 · The Corrupted Sensor Feed. What is missing?",code:"df = pd.read_csv(\"air_quality.csv\")\nmonthly_avg = df.groupby(\"date\")[\"pm25\"].mean()  # SABOTAGE!",o:["Parse dates with pd.to_datetime and handle NaN (dropna/fillna) before grouping","Group by pm25 instead of date","Cast pm25 to strings","Delete the date column"],w:"Clean missing values and parse string dates first."},
+ {t:"Ticket #3 · The Confused ML Pipeline. What are the fixes?",code:"pca = PCA(n_components=2)\nX_reduced = pca.fit_transform(X_raw)           # SABOTAGE!\nmodel = KMeans(n_clusters=3).fit(X_reduced, y_labels)  # SABOTAGE!",o:["StandardScaler before PCA, and fit KMeans without y_labels","Pass y_labels into PCA as well","Increase clusters to 20","Remove PCA and give KMeans the labels"],w:"PCA and K-Means are scale-sensitive, and K-Means is unsupervised."}]},
+{n:"The Metric Hospital",sub:"Doctor, Save My Model! Diagnostic triage",pts:75,q:[
+ {t:"Patient A · Wildfire Alert Classifier: 98% accuracy, but Recall = 0.40. The dataset is 97% “No Fire”. Prescription?",o:["Optimise Recall and F1, rebalance classes or lower the threshold","Celebrate 98% accuracy and ship","Optimise accuracy even harder","Delete every No Fire row"],w:"Accuracy misleads on imbalanced data; cut false negatives."},
+ {t:"Patient B · Bridge Stress Regressor: low average error, but huge residual spikes in rare extreme storms. Prescription?",o:["Residual error analysis, then non-linear model or interaction features","Report average error only","Delete the extreme-storm data","Lower the learning rate of the linear model"],w:"Inspect residuals and outliers; the model is too simple."},
+ {t:"Patient C · Traffic Flow Random Forest: 99.5% train, 61% test, single split. Prescription?",o:["Overfitting: k-fold CV, then tune max_depth and min_samples_leaf","Underfitting: grow the trees deeper","Move test rows into training","Increase max_depth"],w:"Classic overfitting. Validate with k-fold, then constrain the trees."}]},
+{n:"CNN Layer Scramble",sub:"Rebuild the drone vision pipeline in order",pts:150,type:"order",L:[
+ ["Input Layer","Receives the raw pixel grid (height × width × RGB)."],
+ ["Convolutional Layer (Conv2D)","Slides learnable filters to detect edges and textures."],
+ ["Activation (ReLU)","Adds non-linearity to learn complex shapes."],
+ ["Pooling (MaxPooling)","Downsamples feature maps, keeps dominant features."],
+ ["Flatten Layer","Turns 2D feature maps into a 1D vector."],
+ ["Dense + Softmax Output","Outputs class probabilities: Intact vs Cracked."],
+ ["TensorFlow Lite Conversion","Compresses the model to run on the drone’s edge hardware."]]}
+];
+const pts=[0,0,0,0],done=[0,0,0,0];
+const $=id=>document.getElementById(id);
+const say=t=>{$('sptxt').textContent=t};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ---------- AUDIO ---------- */
+let ac,master,on=false,step=0,timer,sz;
+function initAudio(){
+ ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=0;
+ const dly=ac.createDelay();dly.delayTime.value=.375;const fb=ac.createGain();fb.gain.value=.4;dly.connect(fb);fb.connect(dly);
+ const out=ac.createGain();out.gain.value=.8;out.connect(master);dly.connect(out);master.connect(ac.destination);
+ const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;lp.Q.value=6;
+ const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=.07;lg.gain.value=300;lfo.connect(lg);lg.connect(lp.frequency);lfo.start();
+ const pg=ac.createGain();pg.gain.value=.11;lp.connect(pg);pg.connect(out);
+ [55,82.4,110,130.8].forEach(f=>[-7,7].forEach(d=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=d;o.connect(lp);o.start()}));
+ const seq=[220,261.6,329.6,392,329.6,261.6,246.9,293.7,369.9,440,369.9,293.7];
+ timer=setInterval(()=>{if(!on)return;const t=ac.currentTime;
+  const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=seq[step%seq.length]*(step%24<12?1:.5);
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.16,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.45);
+  o.connect(g);g.connect(out);g.connect(dly);o.start(t);o.stop(t+.5);
+  if(step%8===0){const b=ac.createOscillator(),bg=ac.createGain();b.type='sine';b.frequency.setValueAtTime(90,t);b.frequency.exponentialRampToValueAtTime(34,t+.8);
+   bg.gain.setValueAtTime(.5,t);bg.gain.exponentialRampToValueAtTime(.001,t+1);b.connect(bg);bg.connect(out);b.start(t);b.stop(t+1)}
+  step++},500);
+}
+function setSound(v){on=v;$('snd').textContent=v?'🔊 SOUND ON':'🔇 SOUND OFF';$('snd').setAttribute('aria-pressed',v);if(!ac){if(!v)return;initAudio()}clearTimeout(sz);if(v){ac.resume();master.gain.setTargetAtTime(.55,ac.currentTime,.15)}else{master.gain.setTargetAtTime(0,ac.currentTime,.1);sz=setTimeout(()=>{if(!on)ac.suspend()},600)}}
+function sfx(ok){if(!on||!ac)return;const t=ac.currentTime;(ok?[523,784,1047]:[180,120]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ok?'sine':'sawtooth';o.frequency.value=f;
+ g.gain.setValueAtTime(.2,t+i*.09);g.gain.exponentialRampToValueAtTime(.001,t+i*.09+.25);o.connect(g);g.connect(master);o.start(t+i*.09);o.stop(t+i*.09+.3)})}
+$('snd').onclick=()=>setSound(!on);
+/* ---------- NAV / HUD ---------- */
+function show(id){['intro','hub','game'].forEach(s=>$(s).classList.toggle('on',s===id))}
+function total(){return pts.reduce((a,b)=>a+b,0)}
+function hud(){const s=total();$('sp').textContent=s;$('rank').textContent=s>=800?'Chief AI Architect':s>=550?'Senior Systems Engineer':'Junior Apprentice';reboot(s/825)}
+function hub(){clearInterval(qt);$('cards').innerHTML='';G.forEach((g,i)=>{const d=document.createElement('div');d.className='card';d.tabIndex=0;d.setAttribute('role','button');d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play(i)}};
+ d.innerHTML=`<div class="n">0${i+1}</div><h2>${g.n}</h2><small>${g.sub}</small><div class="ok">${done[i]?'✔ CLEARED · +'+pts[i]+' SP':'+'+g.pts+' SP per win'}</div>`;d.onclick=()=>play(i);$('cards').appendChild(d)});
+ show('hub');say('Pick a gauntlet, Architects. Every cleared module relights a block of Neo-Veridia.');hud()}
+$('toIntro').onclick=()=>show('intro');
+/* intro typewriter */
+const bc="Architects! Glad you made it online. Neo-Veridia’s neural grid just went dark. All four core modules are throwing errors. I’m trapped in the vault with only a blinking terminal, so you are my hands and brains out there. Trust your first principles, and let’s bring this city back to life!";
+let ti=0;(function ty(){if(ti<=bc.length){$('type').textContent=bc.slice(0,ti++);setTimeout(ty,22)}})();
+$('begin').onclick=()=>{setSound(true);hub()};
+/* ---------- GAMES ---------- */
+let cur=0,st,qt;
+function play(i,prev){cur=i;st={q:0,p:0,m:0,n:0,next:0,finished:0,prev:prev||[pts[i],done[i]]};pts[i]=0;done[i]=0;hud();show('game');G[i].type==='order'?order():ask()}
+function head(){const g=G[cur];return `<div class="gh"><button id="bk">← BACK</button><h2>${g.n.toUpperCase()}</h2><button class="warn" id="rs">↻ RESET</button></div>`}
+function wire(){$('bk').onclick=()=>{clearInterval(qt);if(!st.finished){pts[cur]=st.prev[0];done[cur]=st.prev[1]}hub()};$('rs').onclick=()=>{clearInterval(qt);play(cur,st.finished?[pts[cur],done[cur]]:st.prev)}}
+function ask(){
+ const g=G[cur];clearInterval(qt);
+ if(st.q>=g.q.length)return fin();
+ const q=g.q[st.q],opts=shuf(q.o.map((x,i)=>[x,i===0]));
+ $('gp').innerHTML=head()+(g.time?'<div class="bar"><i id="tb"></i></div>':'')+`<div class="sub" style="margin:0">QUESTION ${st.q+1} / ${g.q.length} · +${g.pts} SP</div><div class="q">${q.t}</div>`+(q.code?'<pre id="cd"></pre>':'')+'<div class="opts" id="op"></div><div class="row" id="nx"></div>';
+ wire();if(q.code)$('cd').textContent=q.code;
+ let locked=false;const btns=[];
+ const pick=(ok,b)=>{if(locked)return;locked=true;clearInterval(qt);btns.forEach(([x,k])=>{x.disabled=true;if(k)x.classList.add('good')});
+  if(b&&!ok)b.classList.add('bad');if(ok){st.p+=g.pts;pts[cur]=st.p;hud()}sfx(ok);
+  say((ok?'Correct! ':'Not quite. ')+q.w);
+  const n=document.createElement('button');n.className='pri';n.textContent=st.q+1>=g.q.length?'FINISH ▶':'NEXT ▶';n.onclick=()=>{st.q++;ask()};$('nx').appendChild(n)};
+ opts.forEach(([x,k])=>{const b=document.createElement('button');b.textContent=(btns.length+1)+'  ·  '+x;b.onclick=()=>pick(k,b);$('op').appendChild(b);btns.push([b,k])});
+ say(g.time?'20 seconds on the clock. Name it fast! Press 1–4 on your keyboard.':'Read carefully and choose the best patch.');
+ if(g.time){let s=g.time;const tb=$('tb');tb.style.transition='none';tb.style.width='100%';requestAnimationFrame(()=>{tb.style.transition='width '+g.time+'s linear';tb.style.width='0%'});
+  qt=setInterval(()=>{if(--s<=0)pick(false,null)},1000)}
+}
+function fin(){done[cur]=st.p>0?1:0;st.finished=1;hud();
+ $('gp').innerHTML=head()+`<div class="big">MODULE ${cur+1} ${st.p>0?'REBOOTED':'STILL OFFLINE'}</div><p>You earned <b>${st.p} SP</b> in this gauntlet. Total: <b>${total()} SP</b>.</p><div class="row"><button class="pri" id="bk2">← BACK TO MISSION HUB</button><button id="rs2">↻ TRY AGAIN</button></div>`;
+ wire();$('bk2').onclick=hub;$('rs2').onclick=()=>play(cur);say(st.p>0?'Beautiful work. Neo-Veridia’s lights are coming back on.':'Reset and try again. First principles, Architects.');if(st.p>0)sfx(true)}
+function order(){
+ const L=G[cur].L,cards=shuf(L.map((x,i)=>[x,i]));
+ $('gp').innerHTML=head()+'<div class="q">The drones’ CNN was scrambled by the surge. Tap the layers in the correct pipeline order, from input to the drone.</div><div class="row" id="tray"></div><div class="seq" id="sq"></div><div class="row" id="nx"></div>';wire();
+ say('Reassemble the layers in exact order. Mistakes cost you points!');
+ cards.forEach(([x,i])=>{const b=document.createElement('button');b.textContent=x[0];b.onclick=()=>{
+  if(i===st.next){b.remove();const d=document.createElement('div');d.textContent=`${i+1}. ${x[0]}: ${x[1]}`;$('sq').appendChild(d);st.next++;sfx(true);say(x[1]);
+   if(st.next===L.length){st.p=st.m<=2?150:75;pts[cur]=st.p;done[cur]=1;st.finished=1;hud();say(st.m<=2?'Flawless scramble! The drones can see again.':'Pipeline restored, with a few slips.');
+    const n=document.createElement('button');n.className='pri';n.textContent='FINISH ▶';n.onclick=fin;$('nx').appendChild(n)}}
+  else{st.m++;sfx(false);b.classList.add('shake','bad');setTimeout(()=>b.classList.remove('shake','bad'),400);say('Wrong slot. Ask what must happen to the pixels before this layer.')}};$('tray').appendChild(b)})}
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||!$('game').classList.contains('on'))return;
+ if(e.key==='Escape'){$('bk').click();return}
+ const n=parseInt(e.key,10),ob=document.querySelectorAll('#op button');
+ if(n>=1&&n<=ob.length){ob[n-1].click();return}
+ if(e.key==='Enter'&&document.activeElement.tagName!=='BUTTON'){const nb=document.querySelector('#nx button');if(nb)nb.click()}});
+/* ---------- 3D SCENE ---------- */
+let lvl=0;function reboot(v){lvl=Math.min(1,v)}
+if(window.THREE){try{
+const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new THREE.Scene();S.fog=new THREE.FogExp2(0x030712,.022);
+const cam=new THREE.PerspectiveCamera(60,1,.1,300);
+const towers=[],N=81;
+for(let i=0;i<N;i++){const x=(i%9-4)*3.2,z=((i/9|0)-4)*3.2,h=1+Math.random()*7;
+ const g=new THREE.BoxGeometry(1.6,h,1.6),m=new THREE.LineBasicMaterial({color:0xff2d55,transparent:true,opacity:.9});
+ const l=new THREE.LineSegments(new THREE.EdgesGeometry(g),m);l.position.set(x,h/2,z);S.add(l);towers.push({m,k:Math.random(),ph:Math.random()*9})}
+const grid=new THREE.GridHelper(80,60,0x2ff3ff,0x0d3a4a);S.add(grid);
+const core=new THREE.Mesh(new THREE.IcosahedronGeometry(1.6,1),new THREE.MeshBasicMaterial({color:0xff3b8d,wireframe:true}));core.position.y=11;S.add(core);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(3.2,.05,8,80),new THREE.MeshBasicMaterial({color:0x2ff3ff}));ring.position.y=11;S.add(ring);
+const sg=new THREE.BufferGeometry(),sp=new Float32Array(1800);for(let i=0;i<sp.length;i++)sp[i]=(Math.random()-.5)*160;
+sg.setAttribute('position',new THREE.BufferAttribute(sp,3));const stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0x9fe9ff,size:.25}));S.add(stars);
+const cA=new THREE.Color(0xff2d55),cB=new THREE.Color(0x2ff3ff);let mx=0,my=0;
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+function rs(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',rs);rs();
+const clk=new THREE.Clock();
+(function loop(){requestAnimationFrame(loop);const t=clk.getElapsedTime();
+ const a=t*.08+mx*.8;cam.position.set(Math.sin(a)*26,9+my*-4+Math.sin(t*.2)*1.5,Math.cos(a)*26);cam.lookAt(0,5,0);
+ towers.forEach((o,i)=>{const lit=(i/N)<lvl;o.m.color.copy(lit?cB:cA);o.m.opacity=lit?.9:(Math.sin(t*(2+o.k*6)+o.ph)>.3?.9:.15)});
+ core.rotation.x=t*.5;core.rotation.y=t*.7;core.material.color.copy(cA).lerp(cB,lvl);ring.rotation.x=t*.6;ring.rotation.y=t*.3;stars.rotation.y=t*.01;
+ R.render(S,cam)})();
+}catch(e){document.body.classList.add('no3d')}}else document.body.classList.add('no3d');
+hud();say('Professor Spark online. Press Begin Mission and switch the sound on for the full cinematic effect.');
+</script></body></html>
